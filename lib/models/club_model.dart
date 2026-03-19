@@ -1,7 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-<<<<<<< HEAD
-=======
 /// Represents a student club/organization that creates events.
 ///
 /// This model maps to the 'clubs' Firestore collection (optional future enhancement),
@@ -48,7 +46,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// - Cleaner data model (users and clubs have different concerns)
 ///
 /// Validates Requirements: 4.1, 4.2, 4.3, 4.4, 4.5
->>>>>>> ngoctuan
 class ClubModel {
   final String id;
   final String name;

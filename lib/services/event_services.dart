@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:rxdart/rxdart.dart';
 import '../models/event.dart';
 import '../models/registration_model.dart';
 import 'notification_services.dart';
@@ -732,7 +733,7 @@ class EventService {
   }
 
   /// Get events user is registered for (with backward compatibility)
-  Stream<List<Event>> getRegisteredEventsStream() {
+  Stream<List<Event>> getRegisteredEvents() {
     User? user = _auth.currentUser;
     if (user == null) return Stream.value([]);
 
@@ -758,12 +759,18 @@ class EventService {
       (newSnap, oldSnap) {
         final List<String> eventIds = [];
         for (var doc in newSnap.docs) {
-          eventIds.add(doc.data()['eventId'] as String);
+          final data = doc.data() as Map<String, dynamic>?;
+          if (data != null && data['eventId'] != null) {
+            eventIds.add(data['eventId'] as String);
+          }
         }
         if (oldSnap != null) {
           for (var doc in oldSnap.docs) {
-            final id = doc.data()['eventId'] as String;
-            if (!eventIds.contains(id)) eventIds.add(id);
+            final data = doc.data() as Map<String, dynamic>?;
+            if (data != null && data['eventId'] != null) {
+              final id = data['eventId'] as String;
+              if (!eventIds.contains(id)) eventIds.add(id);
+            }
           }
         }
         return eventIds;
@@ -808,5 +815,40 @@ class EventService {
   /// Helper to get a human-readable format of DateTime
   String formatDateTime(DateTime dt) {
     return '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
+  }
+
+  /// Check if the given event conflicts with existing registrations
+  Future<Event?> getConflictingEvent(Event event) async {
+    User? user = _auth.currentUser;
+    if (user == null) return null;
+
+    if (event.startTime == null) return null;
+
+    // Get user's registered events
+    // Note: We use a simple approach here. In a real app, this would be a more efficient query.
+    final registeredEvents = await getRegisteredEvents().first;
+
+    for (var existingEvent in registeredEvents) {
+      if (existingEvent.id == event.id) continue;
+      if (existingEvent.startTime == null || existingEvent.endTime == null) {
+        continue;
+      }
+
+      // Check for overlap: (StartA < EndB) and (EndA > StartB)
+      if (event.startTime!.isBefore(existingEvent.endTime!) &&
+          (event.endTime?.isAfter(existingEvent.startTime!) ?? true)) {
+        return existingEvent;
+      }
+    }
+
+    return null;
+  }
+
+  /// Get participant count stream for an event
+  Stream<int> getParticipantCountStream(String eventId) {
+    return _db.collection('events').doc(eventId).snapshots().map((snapshot) {
+      if (!snapshot.exists) return 0;
+      return (snapshot.data()?['participantCount'] as int?) ?? 0;
+    });
   }
 }
