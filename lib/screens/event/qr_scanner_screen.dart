@@ -26,6 +26,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   bool _isProcessing = false;
   bool? _lastSuccess;
   String? _lastMessage;
+<<<<<<< HEAD
+=======
+  String? _lastScannedCode; // Track last scanned code to prevent duplicates
+>>>>>>> ngoctuan
 
   @override
   void dispose() {
@@ -34,7 +38,18 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   }
 
   Future<void> _handleScan(String registrationId) async {
+<<<<<<< HEAD
     if (_isProcessing) return;
+=======
+    // Prevent duplicate scans of the same QR code
+    if (_isProcessing || _lastScannedCode == registrationId) {
+      print('⚠️ Duplicate scan detected, ignoring: $registrationId');
+      return;
+    }
+
+    print('🔍 Processing QR code: $registrationId');
+    _lastScannedCode = registrationId;
+>>>>>>> ngoctuan
 
     // Stop camera immediately to prevent multiple scans
     _controller.stop();
@@ -148,7 +163,12 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(context);
+<<<<<<< HEAD
                 // Resume camera for retry
+=======
+                // Resume camera for retry and reset last scanned code
+                _lastScannedCode = null;
+>>>>>>> ngoctuan
                 _controller.start();
               },
               style: ElevatedButton.styleFrom(

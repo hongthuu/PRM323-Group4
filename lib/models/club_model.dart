@@ -1,5 +1,54 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+<<<<<<< HEAD
+=======
+/// Represents a student club/organization that creates events.
+///
+/// This model maps to the 'clubs' Firestore collection (optional future enhancement),
+/// which stores information about student clubs and organizations.
+///
+/// ## Firestore Collection: 'clubs' (Optional - Future Enhancement)
+///
+/// **Schema:**
+/// - `name` (string): Club name
+/// - `description` (string): Short description of the club
+/// - `leaderId` (string): Reference to users collection (club leader)
+/// - `history` (string): Club history text
+/// - `introduction` (string): Club introduction text
+/// - `avatar` (string, optional): Club logo/avatar URL
+/// - `createdAt` (Timestamp): Club creation timestamp
+/// - `updatedAt` (Timestamp): Last update timestamp
+///
+/// **Required Firestore Indexes:**
+/// - Single field index: leaderId - for querying clubs by leader
+///
+/// **Purpose:**
+/// - Store club information separately from UserModel
+/// - Enable better scalability and data independence
+/// - Support club-specific features (events, members, etc.)
+/// - Manage club profiles and branding
+///
+/// **Current State:**
+/// Currently, club data may be embedded in UserModel. This model prepares
+/// the structure for separating club data into its own collection for better
+/// scalability and maintainability.
+///
+/// **leaderId Field:**
+/// The leaderId field references the users collection to identify the club
+/// leader. This enables:
+/// - Querying all clubs led by a specific user
+/// - Managing club leadership changes
+/// - Linking club events to club leaders
+///
+/// **Separation from UserModel:**
+/// This model separates club data from UserModel for:
+/// - Better data organization (clubs are entities, not user properties)
+/// - Independent club lifecycle (clubs can exist beyond individual users)
+/// - Scalability (clubs can have multiple members, events, etc.)
+/// - Cleaner data model (users and clubs have different concerns)
+///
+/// Validates Requirements: 4.1, 4.2, 4.3, 4.4, 4.5
+>>>>>>> ngoctuan
 class ClubModel {
   final String id;
   final String name;

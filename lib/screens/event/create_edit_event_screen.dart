@@ -60,7 +60,11 @@ class _CreateEditEventScreenState extends State<CreateEditEventScreen> {
     setState(() => _isInitFetching = true);
     try {
       DocumentSnapshot doc = await FirebaseFirestore.instance
+<<<<<<< HEAD
           .collection('event')
+=======
+          .collection('events')
+>>>>>>> ngoctuan
           .doc(widget.eventId)
           .get();
       if (doc.exists) {
@@ -169,7 +173,11 @@ class _CreateEditEventScreenState extends State<CreateEditEventScreen> {
       if (_selectedImage != null) {
         final uploadedUrl = await _storageService.uploadImage(
           _selectedImage!,
+<<<<<<< HEAD
           'event',
+=======
+          'events',
+>>>>>>> ngoctuan
         );
         if (uploadedUrl != null) {
           imageUrl = uploadedUrl;

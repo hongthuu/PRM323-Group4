@@ -27,6 +27,7 @@ class _ManageStaffScreenState extends State<ManageStaffScreen> {
   bool _isSearching = false;
   List<Map<String, dynamic>> _searchResults = [];
   String? _searchError;
+<<<<<<< HEAD
 
   Future<void> _search() async {
     final query = _searchController.text.trim();
@@ -62,6 +63,68 @@ class _ManageStaffScreenState extends State<ManageStaffScreen> {
       });
     } finally {
       setState(() => _isSearching = false);
+=======
+  String _searchQuery = '';
+
+  void _onSearchChanged(String query) async {
+    setState(() {
+      _searchQuery = query.trim().toLowerCase();
+    });
+
+    if (_searchQuery.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _searchResults = [];
+          _isSearching = false;
+          _searchError = null;
+        });
+      }
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _isSearching = true;
+        _searchError = null;
+      });
+    }
+
+    try {
+      final querySnapshot = await _db.collection('users').get();
+
+      final filteredDocs = querySnapshot.docs.where((doc) {
+        final data = doc.data();
+        final email = (data['email'] ?? '').toString().toLowerCase();
+        final name = (data['name'] ?? '').toString().toLowerCase();
+        final studentId = (data['studentId'] ?? '').toString().toLowerCase();
+
+        return email.contains(_searchQuery) ||
+            name.contains(_searchQuery) ||
+            studentId.contains(_searchQuery);
+      }).toList();
+
+      if (mounted) {
+        setState(() {
+          _searchResults = filteredDocs.map((doc) {
+            final data = doc.data();
+            data['uid'] = doc.id;
+            return data;
+          }).toList();
+
+          if (_searchResults.isEmpty) {
+            _searchError = 'No user found';
+          }
+          _isSearching = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _searchError = 'Error: ${e.toString()}';
+          _isSearching = false;
+        });
+      }
+>>>>>>> ngoctuan
     }
   }
 
@@ -138,6 +201,10 @@ class _ManageStaffScreenState extends State<ManageStaffScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(title: const Text('Manage Staff'), centerTitle: true),
+<<<<<<< HEAD
+=======
+      resizeToAvoidBottomInset: false,
+>>>>>>> ngoctuan
       body: Column(
         children: [
           // Club header
@@ -170,7 +237,11 @@ class _ManageStaffScreenState extends State<ManageStaffScreen> {
 
           // Search section
           Padding(
+<<<<<<< HEAD
             padding: const EdgeInsets.all(20),
+=======
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+>>>>>>> ngoctuan
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -183,6 +254,7 @@ class _ManageStaffScreenState extends State<ManageStaffScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
+<<<<<<< HEAD
                 Row(
                   children: [
                     Expanded(
@@ -307,10 +379,132 @@ class _ManageStaffScreenState extends State<ManageStaffScreen> {
                     ),
                   ),
                 ],
+=======
+                TextField(
+                  controller: _searchController,
+                  onChanged: _onSearchChanged,
+                  decoration: InputDecoration(
+                    hintText: 'Search by name, email, or student ID...',
+                    hintStyle: TextStyle(color: Colors.grey.shade400),
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearchChanged('');
+                            },
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Colors.orange),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                  ),
+                ),
+>>>>>>> ngoctuan
               ],
             ),
           ),
 
+<<<<<<< HEAD
+=======
+          // Search results (constrained height so it doesn't overflow)
+          if (_isSearching)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Center(
+                child: CircularProgressIndicator(color: Colors.orange),
+              ),
+            ),
+          if (_searchError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Text(
+                _searchError!,
+                style: TextStyle(color: Colors.red.shade700, fontSize: 14),
+              ),
+            ),
+          if (_searchResults.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                itemCount: _searchResults.length,
+                itemBuilder: (context, index) {
+                  final user = _searchResults[index];
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.shade200),
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: Colors.orange.shade100,
+                          child: Icon(
+                            Icons.person,
+                            color: Colors.orange.shade700,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user['name'] ?? 'Unknown',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              Text(
+                                user['email'] ?? '',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ElevatedButton(
+                          onPressed: () =>
+                              _addStaff(user['uid'], user['name'] ?? 'User'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: const Text(
+                            'Add',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+
+          const SizedBox(height: 8),
+>>>>>>> ngoctuan
           const Divider(),
 
           // Current staff list

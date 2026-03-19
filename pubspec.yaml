@@ -1,5 +1,5 @@
-name: prm323group4
-description: "A new Flutter project."
+name: uni_events
+description: "UniEvents is a mobile application that helps students track and register for school club events in a single place. The app allows clubs to post events, students to register, and receive notifications before events take place."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -48,7 +48,8 @@ dependencies:
   mobile_scanner: ^6.0.2
   rxdart: ^0.28.0
   googleapis_auth: ^2.0.0
-
+  google_sign_in: ^6.2.2
+  
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -59,6 +60,14 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  
+  # Testing dependencies for backward compatibility tests
+  fake_cloud_firestore: ^4.0.1
+  mockito: ^5.4.4
+  build_runner: ^2.4.13
+  
+  # For generating app icons
+  flutter_launcher_icons: ^0.14.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -74,8 +83,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/service-account.json
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+    - assets/images/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -103,6 +111,7 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
+
 # App Icon Configuration
 flutter_launcher_icons:
   android: true
@@ -111,10 +120,10 @@ flutter_launcher_icons:
   # Uncomment below to use different icons for Android and iOS
   # image_path_android: "assets/icon/icon_android.png"
   # image_path_ios: "assets/icon/icon_ios.png"
-
+  
   # For adaptive icons on Android (optional)
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/icon/app_icon.png"
-
+  
   # Remove old launcher icon (optional)
   remove_alpha_ios: true

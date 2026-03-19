@@ -61,6 +61,10 @@ class QRDisplayScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
+<<<<<<< HEAD
+=======
+                    // gen QR Code
+>>>>>>> ngoctuan
                     QrImageView(
                       data: registrationId,
                       version: QrVersions.auto,

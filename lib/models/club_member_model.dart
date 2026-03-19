@@ -1,6 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-
+/// Represents a user's membership in a club (many-to-many relationship).
+///
+/// This model maps to the 'clubMembers' Firestore collection.
+///
+/// ## Firestore Collection: 'clubMembers'
+///
+/// **Schema:**
+/// - `clubId` (string, indexed): Reference to clubs collection
+/// - `userId` (string, indexed): Reference to users collection
+/// - `role` (string): Member role in the club ('staff' or 'admin')
+/// - `addedAt` (Timestamp): When the member was added
+///
+/// **Purpose:**
+/// - Track which users belong to which clubs
+/// - Manage club staff permissions (scan QR, view participants)
+/// - Support many-to-many relationship between users and clubs
+/// - Enable role-based access within clubs
 class ClubMemberModel {
   final String id;
   final String clubId;

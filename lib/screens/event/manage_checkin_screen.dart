@@ -25,8 +25,20 @@ class ManageCheckInScreen extends StatefulWidget {
 class _ManageCheckInScreenState extends State<ManageCheckInScreen> {
   final CheckInService _checkInService = CheckInService();
   String _filter = 'all'; // 'all', 'checked', 'not_checked'
+<<<<<<< HEAD
 
   Future<void> _handleManualCheckIn(String userId, String userName) async {
+=======
+  bool _isProcessing = false; // Prevent double-tap
+
+  Future<void> _handleManualCheckIn(String userId, String userName) async {
+    // Prevent double-tap
+    if (_isProcessing) {
+      print('⚠️ Manual check-in already in progress, ignoring duplicate call');
+      return;
+    }
+
+>>>>>>> ngoctuan
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -57,6 +69,13 @@ class _ManageCheckInScreenState extends State<ManageCheckInScreen> {
 
     if (confirm != true) return;
 
+<<<<<<< HEAD
+=======
+    setState(() {
+      _isProcessing = true;
+    });
+
+>>>>>>> ngoctuan
     try {
       await _checkInService.manualCheckIn(widget.eventId, userId);
       if (mounted) {
@@ -76,6 +95,15 @@ class _ManageCheckInScreenState extends State<ManageCheckInScreen> {
           ),
         );
       }
+<<<<<<< HEAD
+=======
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+      }
+>>>>>>> ngoctuan
     }
   }
 

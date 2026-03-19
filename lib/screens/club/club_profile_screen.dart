@@ -4,9 +4,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../services/auth_services.dart';
 import '../../models/event.dart';
+<<<<<<< HEAD
 import '../auth/login_screen.dart';
 import '../profile/edit_profile_screen.dart';
 import '../event/event_detail_screen.dart';
+=======
+import '../../services/club_services.dart';
+import '../auth/login_screen.dart';
+import '../profile/edit_profile_screen.dart';
+import '../event/event_detail_screen.dart';
+import 'club_members_screen.dart';
+>>>>>>> ngoctuan
 
 class ClubProfileScreen extends StatefulWidget {
   const ClubProfileScreen({super.key});
@@ -19,6 +27,10 @@ class _ClubProfileScreenState extends State<ClubProfileScreen> {
   final AuthService _authService = AuthService();
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+<<<<<<< HEAD
+=======
+  final ClubService _clubService = ClubService();
+>>>>>>> ngoctuan
 
   Map<String, dynamic>? _clubData;
   int _eventsCount = 0;
@@ -42,9 +54,15 @@ class _ClubProfileScreenState extends State<ClubProfileScreen> {
           });
         }
 
+<<<<<<< HEAD
         // Get event count
         final eventsSnapshot = await _db
             .collection('event')
+=======
+        // Get events count
+        final eventsSnapshot = await _db
+            .collection('events')
+>>>>>>> ngoctuan
             .where('clubId', isEqualTo: user.uid)
             .get();
         setState(() {
@@ -138,6 +156,10 @@ class _ClubProfileScreenState extends State<ClubProfileScreen> {
     }
 
     final clubName = _clubData?['name'] ?? 'Club';
+<<<<<<< HEAD
+=======
+    final clubAvatar = _clubData?['avatar'] ?? '';
+>>>>>>> ngoctuan
     final clubEmail = _clubData?['email'] ?? '';
     final clubBio = _clubData?['bio'] ?? 'No bio available';
     final clubHistory = _clubData?['history'] ?? '';
@@ -169,6 +191,7 @@ class _ClubProfileScreenState extends State<ClubProfileScreen> {
               const SizedBox(height: 20),
 
               // Logo / Avatar
+<<<<<<< HEAD
               Container(
                 width: 100,
                 height: 100,
@@ -187,6 +210,24 @@ class _ClubProfileScreenState extends State<ClubProfileScreen> {
                     ),
                   ),
                 ),
+=======
+              CircleAvatar(
+                radius: 50,
+                backgroundColor: Colors.orange.shade50,
+                backgroundImage: (clubAvatar.isNotEmpty)
+                    ? NetworkImage(clubAvatar)
+                    : null,
+                child: (clubAvatar.isEmpty)
+                    ? Text(
+                        _getInitials(clubName),
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.orange.shade800,
+                        ),
+                      )
+                    : null,
+>>>>>>> ngoctuan
               ),
               const SizedBox(height: 16),
 
@@ -284,7 +325,41 @@ class _ClubProfileScreenState extends State<ClubProfileScreen> {
               // Stats
               Row(
                 children: [
+<<<<<<< HEAD
                   Expanded(child: _buildStatCard('--', 'MEMBERS')),
+=======
+                  Expanded(
+                    child: StreamBuilder<List<dynamic>>(
+                      stream: _auth.currentUser != null
+                          ? _clubService.getClubMembers(_auth.currentUser!.uid)
+                          : const Stream.empty(),
+                      builder: (context, snapshot) {
+                        final memberCount = snapshot.data?.length ?? 0;
+                        return GestureDetector(
+                          onTap: () {
+                            if (_auth.currentUser != null) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ClubMembersScreen(
+                                    clubId: _auth.currentUser!.uid,
+                                    clubName: clubName,
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                          child: _buildStatCard(
+                            snapshot.connectionState == ConnectionState.waiting
+                                ? '--'
+                                : memberCount.toString(),
+                            'MEMBERS',
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+>>>>>>> ngoctuan
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildStatCard(_eventsCount.toString(), 'EVENTS'),
@@ -420,7 +495,11 @@ class _ClubProfileScreenState extends State<ClubProfileScreen> {
               // Recent Events List
               StreamBuilder<QuerySnapshot>(
                 stream: _db
+<<<<<<< HEAD
                     .collection('event')
+=======
+                    .collection('events')
+>>>>>>> ngoctuan
                     .where('clubId', isEqualTo: _auth.currentUser?.uid)
                     .limit(3)
                     .snapshots(),
@@ -434,7 +513,11 @@ class _ClubProfileScreenState extends State<ClubProfileScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Text(
+<<<<<<< HEAD
                           'No event yet',
+=======
+                          'No events yet',
+>>>>>>> ngoctuan
                           style: TextStyle(color: Colors.grey.shade500),
                         ),
                       ),

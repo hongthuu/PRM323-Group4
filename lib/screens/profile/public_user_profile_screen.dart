@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-// Screen for viewing a public user profile (read-only)
+
 class PublicUserProfileScreen extends StatefulWidget {
   final String userId;
 
@@ -14,55 +14,28 @@ class PublicUserProfileScreen extends StatefulWidget {
 class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
+  Map<String, dynamic>? _userData;
   bool _isLoading = true;
-
-  String name = '';
-  String studentId = '';
-  String phone = '';
-  String faculty = '';
-  String? avatar;
-  String role = 'student';
-
-  String? bio;
-  String? history;
-  String? introduction;
 
   @override
   void initState() {
     super.initState();
-    _fetchUserProfile();
+    _fetchUserData();
   }
 
-  Future<void> _fetchUserProfile() async {
+  Future<void> _fetchUserData() async {
     try {
       final doc = await _db.collection('users').doc(widget.userId).get();
-
       if (doc.exists) {
-        final data = doc.data() as Map<String, dynamic>;
-
         setState(() {
-          name = data['name'] ?? 'No Name';
-          studentId = data['studentId'] ?? '';
-          phone = data['phone'] ?? '';
-          faculty = data['faculty'] ?? '';
-          avatar = data['avatar'];
-          role = data['role'] ?? 'student';
-
-          bio = data['bio'];
-          history = data['history'];
-          introduction = data['introduction'];
-
+          _userData = doc.data();
           _isLoading = false;
         });
       } else {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
       }
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
     }
   }
 
@@ -70,161 +43,233 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
+        backgroundColor: Colors.white,
         body: Center(child: CircularProgressIndicator(color: Colors.orange)),
       );
     }
 
+    if (_userData == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('User Profile')),
+        body: const Center(child: Text('User not found')),
+      );
+    }
+
+    final name = _userData?['name'] ?? 'Unknown User';
+    final studentId = _userData?['studentId'] ?? '';
+    final role = _userData?['role'] ?? 'student';
+    final faculty = _userData?['faculty'] ?? '';
+    final phone = _userData?['phone'] ?? '';
+    final email = _userData?['email'] ?? '';
+    final avatar = _userData?['avatar'] as String?;
+    final bio = _userData?['bio'] ?? '';
+
+    // Generate initials for avatar fallback
+    final initials = (name as String)
+        .split(' ')
+        .where((String w) => w.isNotEmpty)
+        .take(2)
+        .map((String w) => w[0].toUpperCase())
+        .join();
+
     return Scaffold(
       backgroundColor: Colors.white,
-
       appBar: AppBar(
-        title: const Text(
-          "User Profile",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Profile', style: TextStyle(color: Colors.black87)),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
         elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black87),
       ),
-
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            /// AVATAR
-            CircleAvatar(
-              radius: 55,
-              backgroundColor: Colors.grey.shade200,
-              backgroundImage: avatar != null ? NetworkImage(avatar!) : null,
-              child: avatar == null
-                  ? const Icon(Icons.person, size: 50, color: Colors.grey)
-                  : null,
-            ),
-
-            const SizedBox(height: 16),
-
-            /// NAME
-            Text(
-              name,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 6),
-
-            /// STUDENT ID
-            if (studentId.isNotEmpty)
-              Text(studentId, style: const TextStyle(color: Colors.black54)),
-
-            const SizedBox(height: 30),
-
-            /// PERSONAL INFO
-            _buildSectionTitle("PERSONAL INFORMATION"),
-
-            const SizedBox(height: 10),
-
-            _buildInfoCard([
-              _buildInfoRow(
-                Icons.phone,
-                "Phone",
-                phone.isEmpty ? "Not provided" : phone,
+            // Header Section
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 30),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(30),
+                  bottomRight: Radius.circular(30),
+                ),
               ),
-
-              _divider(),
-
-              _buildInfoRow(
-                Icons.school,
-                "Faculty",
-                faculty.isEmpty ? "Not provided" : faculty,
-              ),
-            ]),
-
-            const SizedBox(height: 30),
-
-            /// CLUB PROFILE
-            if (role == "club") ...[
-              _buildSectionTitle("CLUB INFORMATION"),
-
-              const SizedBox(height: 10),
-
-              _buildInfoCard([
-                if (bio != null && bio!.isNotEmpty)
-                  _buildInfoRow(Icons.info, "Bio", bio!),
-
-                if (bio != null) _divider(),
-
-                if (history != null && history!.isNotEmpty)
-                  _buildInfoRow(Icons.history, "History", history!),
-
-                if (history != null) _divider(),
-
-                if (introduction != null && introduction!.isNotEmpty)
-                  _buildInfoRow(
-                    Icons.description,
-                    "Introduction",
-                    introduction!,
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    radius: 50,
+                    backgroundColor: Colors.orange.shade200,
+                    backgroundImage: (avatar != null && avatar.isNotEmpty)
+                        ? NetworkImage(avatar)
+                        : null,
+                    child: (avatar == null || avatar.isEmpty)
+                        ? Text(
+                            initials,
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.orange.shade800,
+                            ),
+                          )
+                        : null,
                   ),
-              ]),
-            ],
+                  const SizedBox(height: 16),
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: role == 'club'
+                          ? Colors.blue.shade100
+                          : Colors.orange.shade100,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      role.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: role == 'club'
+                            ? Colors.blue.shade800
+                            : Colors.orange.shade800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Bio Section if available
+            if (bio.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                child: Text(
+                  '"$bio"',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontStyle: FontStyle.italic,
+                    color: Colors.grey.shade700,
+                  ),
+                ),
+              ),
+
+            // Info Details Section
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'ABOUT',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildInfoCard([
+                    if (studentId.isNotEmpty)
+                      _buildInfoRow(Icons.badge, 'Student ID', studentId),
+                    if (faculty.isNotEmpty)
+                      _buildInfoRow(Icons.school, 'Faculty', faculty),
+                  ]),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'CONTACT',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildInfoCard([
+                    if (email.isNotEmpty)
+                      _buildInfoRow(Icons.email, 'Email', email),
+                    if (phone.isNotEmpty)
+                      _buildInfoRow(Icons.phone, 'Phone', phone),
+                  ]),
+                ],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSectionTitle(String text) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontWeight: FontWeight.bold,
-          color: Colors.grey.shade600,
-          letterSpacing: 1,
-        ),
-      ),
-    );
-  }
+  Widget _buildInfoCard(List<Widget> rows) {
+    if (rows.isEmpty) return const SizedBox.shrink();
 
-  Widget _buildInfoCard(List<Widget> children) {
+    // Add dividers between rows
+    final List<Widget> children = [];
+    for (int i = 0; i < rows.length; i++) {
+      children.add(rows[i]);
+      if (i < rows.length - 1) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1, color: Colors.grey.shade200),
+          ),
+        );
+      }
+    }
+
     return Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: Column(children: children),
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String title, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.orange),
-
-          const SizedBox(width: 12),
-
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-
-          const Spacer(),
-
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              overflow: TextOverflow.ellipsis,
-            ),
+  Widget _buildInfoRow(IconData icon, String label, String value) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.orange.shade400, size: 20),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: Colors.black87,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
-  }
-
-  Widget _divider() {
-    return Divider(color: Colors.grey.shade200, height: 1);
   }
 }
